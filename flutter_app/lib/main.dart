@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:typed_data';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -16,7 +16,7 @@ Future<void> main() async {
     try {
       await Supabase.initialize(
         url: kSupabaseUrl,
-        anonKey: kSupabaseAnonKey,
+        publishableKey: kSupabaseAnonKey,
       );
       supabaseReady = true;
     } catch (error, stackTrace) {
