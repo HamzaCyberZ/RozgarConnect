@@ -9,7 +9,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-release-apk:
@@ -33,17 +33,6 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Verify Supabase build configuration
-        shell: bash
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-        run: |
-          if [[ -z "$SUPABASE_URL" || -z "$SUPABASE_ANON_KEY" ]]; then
-            echo "::error::Add SUPABASE_URL and SUPABASE_ANON_KEY in GitHub Settings > Secrets and variables > Actions, then rerun this workflow."
-            exit 1
-          fi
-
       - name: Generate native Android platform
         run: |
           flutter create --platforms=android --org pk.edu.uetpeshawar --project-name rozgarconnect .
@@ -56,6 +45,23 @@ jobs:
               source = source.replace("    <application", permission + "    <application", 1)
           manifest.write_text(source)
           PY
+
+      - name: Save generated Android project to GitHub
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore(android): add native Android project [skip ci]"
+          file_pattern: "flutter_app/android/**"
+
+      - name: Verify Supabase build configuration
+        shell: bash
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [[ -z "$SUPABASE_URL" || -z "$SUPABASE_ANON_KEY" ]]; then
+            echo "::error::Add SUPABASE_URL and SUPABASE_ANON_KEY in GitHub Settings > Secrets and variables > Actions, then rerun this workflow."
+            exit 1
+          fi
 
       - name: Resolve dependencies
         run: flutter pub get
