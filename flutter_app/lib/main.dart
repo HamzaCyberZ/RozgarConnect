@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -9,14 +10,28 @@ const String kSupabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  var supabaseReady = false;
   if (kSupabaseUrl.isNotEmpty && kSupabaseAnonKey.isNotEmpty) {
-    await Supabase.initialize(url: kSupabaseUrl, anonKey: kSupabaseAnonKey);
+    try {
+      await Supabase.initialize(
+        url: kSupabaseUrl,
+        anonKey: kSupabaseAnonKey,
+      );
+      supabaseReady = true;
+    } catch (error, stackTrace) {
+      debugPrint('Supabase initialization failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
-  runApp(const RozgarConnectApp());
+
+  runApp(RozgarConnectApp(supabaseReady: supabaseReady));
 }
 
 class RozgarConnectApp extends StatelessWidget {
-  const RozgarConnectApp({super.key});
+  final bool supabaseReady;
+
+  const RozgarConnectApp({super.key, required this.supabaseReady});
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +46,44 @@ class RozgarConnectApp extends StatelessWidget {
         ),
         scaffoldBackgroundColor: const Color(0xFFF8FAFC),
       ),
-      home: const RootRouter(),
+      home: supabaseReady ? const RootRouter() : const SupabaseSetupScreen(),
+    );
+  }
+}
+
+/// Shown only when build-time Supabase configuration is missing or invalid.
+/// The normal, configured app continues to use the existing UI unchanged.
+class SupabaseSetupScreen extends StatelessWidget {
+  const SupabaseSetupScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.handshake, size: 64, color: Color(0xFF047857)),
+                const SizedBox(height: 16),
+                const Text(
+                  'RozgarConnect',
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Supabase is not configured. Build the app with SUPABASE_URL '
+                  'and SUPABASE_ANON_KEY using --dart-define.',
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -47,18 +99,30 @@ class _RootRouterState extends State<RootRouter> {
   final SupabaseClient _sb = Supabase.instance.client;
   Map<String, dynamic>? _profile;
   bool _loading = true;
+  StreamSubscription<AuthState>? _authSubscription;
 
   @override
   void initState() {
     super.initState();
     _loadSession();
-    _sb.auth.onAuthStateChange.listen((_) => _loadSession());
+    _authSubscription = _sb.auth.onAuthStateChange.listen((_) => _loadSession());
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
   }
 
   Future<void> _loadSession() async {
     final user = _sb.auth.currentUser;
     if (user == null) {
-      if (mounted) setState(() => {_profile = null, _loading = false});
+      if (mounted) {
+        setState(() {
+          _profile = null;
+          _loading = false;
+        });
+      }
       return;
     }
     try {
