@@ -10,13 +10,11 @@ This directory contains the native Android application. The mobile client is wri
 
 ## Configure Supabase
 
-Create a local file named `.env` is not used by this Flutter app. Supply the Supabase project URL and the public anon/publishable key at build time:
+This Flutter app does not read a JavaScript `.env` file. Supply the Supabase project URL and the public anon/publishable key at build time:
 
 ```powershell
 flutter pub get
-flutter run \
-  --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co \
-  --dart-define=SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
+flutter run --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co --dart-define=SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
 ```
 
 Never put a Supabase `service_role` key in a mobile application or GitHub Actions build secret.
