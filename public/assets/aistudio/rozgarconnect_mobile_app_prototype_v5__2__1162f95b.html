@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RozgarConnect - Mobile App Prototype</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans Arabic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emeraldPrimary: '#059669',
+                        deepGreen: '#064E3B',
+                        softMint: '#ECFDF5',
+                        pureWhite: '#FFFFFF',
+                        lightBg: '#F8FAFC',
+                        primaryText: '#0F172A',
+                        secondaryText: '#64748B',
+                        accentAmber: '#F59E0B'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Arabic', 'sans-serif'],
+                        urdu: ['Noto Sans Arabic', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .app-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .app-scrollbar::-webkit-scrollbar-track {
+            background: #F8FAFC;
+        }
+        .app-scrollbar::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes pulse-subtle {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.04); opacity: 0.92; }
+        }
+        .animate-pulse-subtle {
+            animation: pulse-subtle 2.5s infinite ease-in-out;
+        }
+        @keyframes splash-float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-splash-float {
+            animation: splash-float 2.8s infinite ease-in-out;
+        }
+        @keyframes splash-progress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        .animate-splash-progress {
+            animation: splash-progress 2.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        @keyframes fade-in-up {
+            0% { opacity: 0; transform: translateY(12px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fade-in-up 0.5s ease-out forwards;
+        }
+        @keyframes wave {
+            0%, 100% { height: 8px; }
+            50% { height: 32px; }
+        }
+        .wave-bar-1 { animation: wave 1.2s infinite ease-in-out; }
+        .wave-bar-2 { animation: wave 0.8s infinite ease-in-out 0.2s; }
+        .wave-bar-3 { animation: wave 1.5s infinite ease-in-out 0.4s; }
+        .wave-bar-4 { animation: wave 0.9s infinite ease-in-out 0.1s; }
+        @keyframes radar-ping {
+            0% { transform: scale(0.5); opacity: 0.8; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+        .animate-radar {
+            animation: radar-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-primaryText font-sans min-h-screen flex flex-col justify-between selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- Top Control Bar (Prototype Controls) -->
+    <header class="bg-slate-800 border-b border-slate-700 px-6 py-3 flex flex-wrap items-center justify-between gap-4 text-white shadow-md z-50">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-gradient-to-tr from-emerald-600 via-emerald-500 to-teal-400 text-white rounded-2xl flex items-center justify-center font-bold text-lg shadow-lg shadow-emerald-900/30 border border-emerald-400/30">
+                <i class="fa-solid fa-hands-holding-child text-sm"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-sm tracking-wide flex items-center gap-2">
+                    RozgarConnect <span class="text-[10px] bg-emerald-900/80 text-emerald-300 px-2 py-0.5 rounded-full font-medium border border-emerald-700/50">v8.0 Auth & Recovery</span>
+                </h1>
+                <p class="text-[11px] text-slate-400">روزگار کنیکٹ • Daily-Wage Worker & Household Ecosystem</p>
+            </div>
+        </div>
+
+        <!-- Controls: Frame Switcher & Language -->
+        <div class="flex items-center space-x-4">
+            <div class="bg-slate-900 p-1 rounded-xl flex items-center space-x-1 border border-slate-700">
+                <button onclick="setDeviceFrame('iphone')" id="btn-iphone" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-600 text-white transition flex items-center gap-1.5 shadow">
+                    <i class="fa-brands fa-apple text-sm"></i> iPhone 16
+                </button>
+                <button onclick="setDeviceFrame('android')" id="btn-android" class="px-3 py-1.5 text-xs font-medium rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1.5">
+                    <i class="fa-brands fa-android text-sm"></i> Android
+                </button>
+            </div>
+
+            <div class="bg-slate-900 p-1 rounded-xl flex items-center space-x-1 border border-slate-700">
+                <button onclick="setPrototypeLang('en')" id="lang-en" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-emerald-600 text-white transition">EN</button>
+                <button onclick="setPrototypeLang('ur')" id="lang-ur" class="px-2.5 py-1 text-xs font-medium rounded-lg text-slate-300 hover:text-white font-urdu">اردو</button>
+                <button onclick="setPrototypeLang('ps')" id="lang-ps" class="px-2.5 py-1 text-xs font-medium rounded-lg text-slate-300 hover:text-white font-urdu">پښتو</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col lg:flex-row items-center justify-center p-4 lg:p-8 gap-8 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 overflow-hidden">
+        
+        <!-- Screen Navigator Sidebar -->
+        <aside class="w-full lg:w-80 bg-slate-800/90 backdrop-blur border border-slate-700/80 rounded-2xl p-4 flex flex-col h-[520px] lg:h-[740px] shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-700 mb-3">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-emerald-400"></i> App Screens (17 Total)
+                </h2>
+                <span id="screen-counter" class="text-xs bg-slate-700 text-emerald-300 px-2 py-0.5 rounded-full font-mono">1 / 17</span>
+            </div>
+            
+            <div id="screen-nav-list" class="flex-1 overflow-y-auto app-scrollbar space-y-1.5 pr-1">
+                <!-- Injected via JavaScript -->
+            </div>
+
+            <div class="pt-3 border-t border-slate-700 mt-2 text-xs text-slate-400 flex items-center justify-between">
+                <span>Email Auth v8</span>
+                <button onclick="resetPrototype()" class="text-emerald-400 hover:underline flex items-center gap-1">
+                    <i class="fa-solid fa-rotate-right"></i> Reset Flow
+                </button>
+            </div>
+        </aside>
+
+        <!-- Mobile Device Frame Container -->
+        <div class="flex flex-col items-center justify-center">
+            <div id="device-shell" class="transition-all duration-300 ease-out shadow-2xl relative bg-slate-950 rounded-[48px] p-3 border-4 border-slate-700/90 ring-1 ring-slate-900">
+                
+                <!-- iPhone Dynamic Island -->
+                <div id="device-notch" class="absolute top-5 left-1/2 transform -translate-x-1/2 z-40 bg-black h-5 w-28 rounded-full flex items-center justify-center pointer-events-none">
+                    <div class="w-3 h-3 bg-slate-900 rounded-full mr-3"></div>
+                    <div class="w-2 h-2 bg-slate-900 rounded-full"></div>
+                </div>
+
+                <!-- Screen Viewport Inside Phone -->
+                <div id="phone-screen" class="w-[380px] h-[720px] bg-white rounded-[36px] overflow-hidden flex flex-col relative shadow-inner select-none font-sans">
+                    <!-- Dynamic screen content injected here -->
+                </div>
+
+                <!-- Home Indicator Bar -->
+                <div class="absolute bottom-1.5 left-1/2 transform -translate-x-1/2 w-32 h-1 bg-slate-600 rounded-full pointer-events-none"></div>
+            </div>
+
+            <!-- Quick Step Navigation -->
+            <div class="flex items-center gap-4 mt-4">
+                <button onclick="prevScreen()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl border border-slate-700 transition flex items-center gap-2 shadow">
+                    <i class="fa-solid fa-arrow-left"></i> Previous Screen
+                </button>
+                <button onclick="nextScreen()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-xl transition flex items-center gap-2 shadow-lg shadow-emerald-900/30">
+                    Next Screen <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 border-t border-slate-800 py-3 px-6 text-center text-xs text-slate-500">
+        RozgarConnect Prototype • Designed for Daily Wage Workers & Households • Peshawar, Pakistan • PKR Currency
+    </footer>
+
+    <!-- JavaScript Application Logic & Screen Templates -->
+    <script>
+        const screens = [
+            { id: 1, name: "01 – Splash Screen", tag: "Splash", role: "public" },
+            { id: 2, name: "02 – Get Started", tag: "Welcome", role: "public" },
+            { id: 3, name: "03 – Email Login / Register", tag: "Auth", role: "public" },
+            { id: 4, name: "04 – Forgot Password", tag: "Recovery", role: "public" },
+            { id: 5, name: "05 – Language Selection", tag: "Onboarding", role: "public" },
+            { id: 6, name: "06 – Voice Registration", tag: "Onboarding", role: "worker" },
+            { id: 7, name: "07 – CNIC Verification", tag: "Security", role: "worker" },
+            { id: 8, name: "08 – Select Profession", tag: "Onboarding", role: "worker" },
+            { id: 9, name: "09 – Worker Home", tag: "Home", role: "worker" },
+            { id: 10, name: "10 – Job Details", tag: "Jobs", role: "worker" },
+            { id: 11, name: "11 – Live Worker Tracking Map", tag: "Tracking", role: "household" },
+            { id: 12, name: "12 – Post a Job", tag: "Household", role: "household" },
+            { id: 13, name: "13 – My Jobs", tag: "Jobs", role: "worker" },
+            { id: 14, name: "14 – Messages", tag: "Chat", role: "worker" },
+            { id: 15, name: "15 – Voice Translation Chat", tag: "Chat", role: "worker" },
+            { id: 16, name: "16 – Worker Profile", tag: "Profile", role: "worker" },
+            { id: 17, name: "17 – Household Home", tag: "Home", role: "household" }
+        ];
+
+        let currentScreenIndex = 0;
+        let currentLang = 'en'; 
+        let currentFrame = 'iphone';
+        let selectedRole = 'worker'; // 'worker' or 'household' (used ONLY in Sign Up)
+        let authMode = 'register'; // 'register' (New User) or 'login' (Already Have an Account)
+        let showPassword = false;
+        let forgotStep = 'email'; // 'email' or 'sent'
+        let resetEmailValue = 'gul.rehman@rozgarconnect.pk';
+        let splashTimer = null;
+
+        function getTranslations(lang) {
+            const dict = {
+                en: {
+                    splashTitle: "RozgarConnect",
+                    getStartedTitle: "Trusted Daily-Wage Work in Peshawar",
+                    getStartedSub: "Connect directly with verified masons, plumbers, electricians, and households with zero middleman fees.",
+                    getStartedBtn: "Get Started",
+                    registerTitle: "Create New Account",
+                    registerSub: "Register with your email address to get started.",
+                    loginTitle: "Welcome Back",
+                    loginSub: "Sign in with your registered email and password.",
+                    forgotTitle: "Forgot Password?",
+                    forgotSub: "Enter your registered email address and we will send you a password reset link.",
+                    cnicTitle: "CNIC & Identity Verification",
+                    cnicSub: "Verify your identity to build trust with households across Peshawar."
+                },
+                ur: {
+                    splashTitle: "روزگار کنیکٹ",
+                    getStartedTitle: "پشاور میں بااعتماد روزانہ اجرت کا کام",
+                    getStartedSub: "بغیر کسی کمیشن کے تصدیق شدہ مستری، پلمبر، الیکٹریشن اور گھرانوں سے براہ راست رابطہ کریں۔",
+                    getStartedBtn: "شروع کریں",
+                    registerTitle: "نیا اکاؤنٹ بنائیں",
+                    registerSub: "شروع کرنے کے لیے اپنے ای میل ایڈریس سے رجسٹر کریں۔",
+                    loginTitle: "خوش آمدید",
+                    loginSub: "اپنے رجسٹرڈ ای میل اور پاس ورڈ کے ساتھ سائن ان کریں۔",
+                    forgotTitle: "پاس ورڈ بھول گئے؟",
+                    forgotSub: "اپنا رجسٹرڈ ای میل ایڈریس درج کریں، ہم آپ کو پاس ورڈ ری سیٹ لنک بھیجیں گے۔",
+                    cnicTitle: "شناختی کارڈ اور تصدیق",
+                    cnicSub: "پشاور بھر کے گھرانوں کا اعتماد حاصل کرنے لیے اپنی شناخت کی تصدیق کریں۔"
+                },
+                ps: {
+                    splashTitle: "روزګار کنیکټ",
+                    getStartedTitle: "په پېښور کې باوري ورځنی کار",
+                    getStartedSub: "پرته له کوم کمېشن څخه له تصدیق شویو مستریانو، نل جوړونکو او کورنیو سره مستقیم اړیکه ونیسئ.",
+                    getStartedBtn: "پیل کړئ",
+                    registerTitle: "نوی حساب جوړ کړئ",
+                    registerSub: "د پیل کولو لپاره خپل بریښنالیک (Email) سره راجستر شئ.",
+                    loginTitle: "ښه راغلاست",
+                    loginSub: "خپل راجستر شوي بریښنالیک او پټنوم سره ننوځئ.",
+                    forgotTitle: "پټنوم مو هېر شوی؟",
+                    forgotSub: "خپل راجستر شوی بریښنالیک ولیکئ ترڅو موږ تاسو ته د پټنوم بدلولو لینک واستوو.",
+                    cnicTitle: "د شناختي کارډ تصدیق",
+                    cnicSub: "د پشاور کورنیو سره د باور جوړولو لپاره خپل هویت تایید کړئ."
+                }
+            };
+            return dict[lang] || dict['en'];
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            buildNavList();
+            renderScreen(currentScreenIndex);
+        });
+
+        function buildNavList() {
+            const listContainer = document.getElementById('screen-nav-list');
+            listContainer.innerHTML = '';
+            screens.forEach((scr, idx) => {
+                const item = document.createElement('div');
+                item.className = `p-2.5 rounded-xl text-xs font-medium cursor-pointer transition flex items-center justify-between ${idx === currentScreenIndex ? 'bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 font-semibold' : 'text-slate-300 hover:bg-slate-700/60'}`;
+                item.onclick = () => {
+                    goToScreen(idx);
+                };
+                item.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full ${idx === currentScreenIndex ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-400'} flex items-center justify-center text-[10px] font-bold">${idx + 1}</span>
+                        <span class="truncate">${scr.name}</span>
+                    </div>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-900/60 text-slate-400 uppercase tracking-wider">${scr.tag}</span>
+                `;
+                listContainer.appendChild(item);
+            });
+            document.getElementById('screen-counter').innerText = `${currentScreenIndex + 1} / ${screens.length}`;
+        }
+
+        function goToScreen(idx) {
+            if (splashTimer) {
+                clearTimeout(splashTimer);
+                splashTimer = null;
+            }
+            if (idx >= 0 && idx < screens.length) {
+                currentScreenIndex = idx;
+                renderScreen(currentScreenIndex);
+                buildNavList();
+            }
+        }
+
+        function nextScreen() {
+            if (currentScreenIndex < screens.length - 1) {
+                goToScreen(currentScreenIndex + 1);
+            }
+        }
+
+        function prevScreen() {
+            if (currentScreenIndex > 0) {
+                goToScreen(currentScreenIndex - 1);
+            }
+        }
+
+        function resetPrototype() {
+            authMode = 'register';
+            selectedRole = 'worker';
+            showPassword = false;
+            forgotStep = 'email';
+            goToScreen(0);
+        }
+
+        function setPrototypeLang(lang) {
+            currentLang = lang;
+            ['en', 'ur', 'ps'].forEach(l => {
+                const btn = document.getElementById(`lang-${l}`);
+                if (btn) {
+                    if (l === lang) {
+                        btn.className = "px-2.5 py-1 text-xs font-medium rounded-lg bg-emerald-600 text-white transition";
+                    } else {
+                        btn.className = "px-2.5 py-1 text-xs font-medium rounded-lg text-slate-300 hover:text-white transition";
+                    }
+                }
+            });
+            renderScreen(currentScreenIndex);
+        }
+
+        function setDeviceFrame(frame) {
+            currentFrame = frame;
+            const shell = document.getElementById('device-shell');
+            const notch = document.getElementById('device-notch');
+            const phone = document.getElementById('phone-screen');
+            const btnIphone = document.getElementById('btn-iphone');
+            const btnAndroid = document.getElementById('btn-android');
+
+            if (frame === 'iphone') {
+                shell.className = "transition-all duration-300 ease-out shadow-2xl relative bg-slate-950 rounded-[48px] p-3 border-4 border-slate-700/90 ring-1 ring-slate-900";
+                if (notch) notch.style.display = "flex";
+                phone.className = "w-[380px] h-[720px] bg-white rounded-[36px] overflow-hidden flex flex-col relative shadow-inner select-none font-sans";
+                btnIphone.className = "px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-600 text-white transition flex items-center gap-1.5 shadow";
+                btnAndroid.className = "px-3 py-1.5 text-xs font-medium rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1.5";
+            } else {
+                shell.className = "transition-all duration-300 ease-out shadow-2xl relative bg-slate-950 rounded-[28px] p-2 border-4 border-slate-700/90 ring-1 ring-slate-900";
+                if (notch) notch.style.display = "none";
+                phone.className = "w-[390px] h-[720px] bg-white rounded-[22px] overflow-hidden flex flex-col relative shadow-inner select-none font-sans";
+                btnAndroid.className = "px-3 py-1.5 text-xs font-medium rounded-lg bg-emerald-600 text-white transition flex items-center gap-1.5 shadow";
+                btnIphone.className = "px-3 py-1.5 text-xs font-medium rounded-lg text-slate-300 hover:text-white transition flex items-center gap-1.5";
+            }
+        }
+
+        function renderScreen(index) {
+            const phone = document.getElementById('phone-screen');
+            phone.innerHTML = '';
+            const t = getTranslations(currentLang);
+
+            switch(index) {
+                case 0:
+                    phone.innerHTML = renderSplashScreen(t);
+                    splashTimer = setTimeout(() => {
+                        if (currentScreenIndex === 0) {
+                            goToScreen(1);
+                        }
+                    }, 2600);
+                    break;
+                case 1: phone.innerHTML = renderGetStartedScreen(t); break;
+                case 2: phone.innerHTML = renderEmailAuthScreen(t); break;
+                case 3: phone.innerHTML = renderForgotPasswordScreen(t); break;
+                case 4: phone.innerHTML = renderLanguageScreen(t); break;
+                case 5: phone.innerHTML = renderVoiceRegScreen(t); break;
+                case 6: phone.innerHTML = renderCnicScreen(t); break;
+                case 7: phone.innerHTML = renderSelectProfScreen(t); break;
+                case 8: phone.innerHTML = renderWorkerHomeScreen(t); break;
+                case 9: phone.innerHTML = renderJobDetailsScreen(t); break;
+                case 10: phone.innerHTML = renderLiveMapScreen(t); break;
+                case 11: phone.innerHTML = renderPostJobScreen(t); break;
+                case 12: phone.innerHTML = renderMyJobsScreen(t); break;
+                case 13: phone.innerHTML = renderMessagesScreen(t); break;
+                case 14: phone.innerHTML = renderChatScreen(t); break;
+                case 15: phone.innerHTML = renderProfileScreen(t); break;
+                case 16: phone.innerHTML = renderHouseholdHomeScreen(t); break;
+                default: phone.innerHTML = renderSplashScreen(t);
+            }
+        }
+
+        // --- Screen 01: Splash Screen ---
+        function renderSplashScreen(t) {
+            return `
+                <div onclick="goToScreen(1)" class="flex-1 bg-gradient-to-b from-deepGreen via-emerald-900 to-slate-950 flex flex-col items-center justify-center p-8 text-center relative overflow-hidden cursor-pointer">
+                    <div class="absolute w-72 h-72 bg-emerald-500/20 rounded-full blur-3xl animate-pulse"></div>
+                    
+                    <div class="relative z-10 flex flex-col items-center animate-fade-in-up">
+                        <div class="relative flex items-center justify-center mb-6">
+                            <div class="absolute w-32 h-32 rounded-[36px] border border-emerald-400/30 animate-ping" style="animation-duration: 2.5s;"></div>
+                            <div class="w-24 h-24 bg-gradient-to-tr from-emerald-500 via-emerald-400 to-teal-300 text-deepGreen rounded-[28px] flex items-center justify-center shadow-2xl shadow-emerald-950/80 animate-splash-float">
+                                <i class="fa-solid fa-hands-holding-child text-4xl"></i>
+                            </div>
+                        </div>
+
+                        <h1 class="text-3xl font-extrabold tracking-tight text-white mb-1.5">${t.splashTitle}</h1>
+                        <p class="text-sm text-emerald-300/90 font-urdu tracking-wide">روزگار کنیکٹ • روزګار کنیکټ</p>
+
+                        <div class="w-36 h-1 bg-white/15 rounded-full overflow-hidden mt-8">
+                            <div class="h-full bg-emerald-400 rounded-full animate-splash-progress"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Screen 02: Get Started Screen ---
+        function renderGetStartedScreen(t) {
+            return `
+                <div class="flex-1 bg-lightBg flex flex-col justify-between overflow-hidden">
+                    <div class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 pt-12 pb-8 px-6 rounded-b-[36px] text-white shadow-lg relative overflow-hidden">
+                        <div class="absolute -right-8 -top-8 w-36 h-36 bg-white/10 rounded-full blur-xl"></div>
+                        <div class="flex items-center justify-between mb-6 relative z-10">
+                            <div class="flex items-center gap-2">
+                                <div class="w-8 h-8 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center">
+                                    <i class="fa-solid fa-hands-holding-child text-sm"></i>
+                                </div>
+                                <span class="font-bold text-sm tracking-wide">RozgarConnect</span>
+                            </div>
+                            <span class="text-[10px] bg-white/20 px-2.5 py-1 rounded-full font-semibold">Peshawar, PK</span>
+                        </div>
+
+                        <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 relative z-10">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-10 h-10 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center font-bold shadow">
+                                        <i class="fa-solid fa-helmet-safety"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs font-bold">Verified Skilled Workers</div>
+                                        <div class="text-[10px] text-emerald-100">CNIC & Community Checked</div>
+                                    </div>
+                                </div>
+                                <span class="px-2 py-0.5 bg-emerald-400/30 text-white rounded-md text-[10px] font-bold">100% Free</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/15 text-center">
+                                <div>
+                                    <div class="text-xs font-bold">Voice First</div>
+                                    <div class="text-[9px] text-emerald-100">Urdu & Pashto</div>
+                                </div>
+                                <div class="border-x border-white/15">
+                                    <div class="text-xs font-bold">Live Map</div>
+                                    <div class="text-[9px] text-emerald-100">Real-Time ETA</div>
+                                </div>
+                                <div>
+                                    <div class="text-xs font-bold">Fair Wages</div>
+                                    <div class="text-[9px] text-emerald-100">Direct PKR Pay</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6 flex-1 flex flex-col justify-between">
+                        <div class="text-center mt-2">
+                            <h2 class="text-xl font-extrabold text-primaryText leading-snug mb-2">${t.getStartedTitle}</h2>
+                            <p class="text-xs text-secondaryText leading-relaxed">${t.getStartedSub}</p>
+                        </div>
+
+                        <div class="space-y-3">
+                            <button onclick="authMode='register'; goToScreen(2);" class="w-full bg-emeraldPrimary text-white font-bold py-4 rounded-2xl shadow-xl shadow-emerald-900/20 hover:bg-deepGreen transition active:scale-95 text-sm flex items-center justify-center gap-2">
+                                <span>${t.getStartedBtn}</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            <p class="text-center text-[11px] text-secondaryText">
+                                Already have an account? <button onclick="authMode='login'; goToScreen(2);" class="text-emerald-700 font-bold hover:underline">Sign In</button>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Screen 03: Email Login & New User Registration ---
+        // Account Type selector is strictly ONLY rendered in New User (Register) mode, NEVER in Member Sign In mode
+        function renderEmailAuthScreen(t) {
+            const isRegister = authMode === 'register';
+            return `
+                <div class="flex-1 bg-lightBg flex flex-col justify-between p-6 overflow-y-auto app-scrollbar">
+                    <div>
+                        <!-- Top Bar -->
+                        <div class="flex items-center justify-between mb-4 pt-2">
+                            <button onclick="goToScreen(1)" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-primaryText flex items-center justify-center shadow-sm">
+                                <i class="fa-solid fa-arrow-left text-xs"></i>
+                            </button>
+                            <span class="text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-semibold">
+                                ${isRegister ? 'New User Registration' : 'Member Sign In'}
+                            </span>
+                        </div>
+
+                        <!-- Mode Switcher Tabs: New User vs Already Have Account -->
+                        <div class="bg-white p-1 rounded-xl border border-slate-200 flex items-center mb-4 shadow-sm">
+                            <button onclick="authMode='register'; renderScreen(2);" class="flex-1 py-2 rounded-lg text-xs font-bold transition ${isRegister ? 'bg-emerald-600 text-white shadow' : 'text-secondaryText hover:text-primaryText'}">
+                                New User (Register)
+                            </button>
+                            <button onclick="authMode='login'; renderScreen(2);" class="flex-1 py-2 rounded-lg text-xs font-bold transition ${!isRegister ? 'bg-emerald-600 text-white shadow' : 'text-secondaryText hover:text-primaryText'}">
+                                Already Account (Sign In)
+                            </button>
+                        </div>
+
+                        <h2 class="text-xl font-bold text-primaryText mb-1">${isRegister ? t.registerTitle : t.loginTitle}</h2>
+                        <p class="text-xs text-secondaryText mb-4">${isRegister ? t.registerSub : t.loginSub}</p>
+
+                        ${isRegister ? `
+                            <!-- Role Selector (Worker vs Household) — Sign Up Only -->
+                            <label class="block text-[10px] font-bold text-primaryText uppercase tracking-wider mb-1.5">Select Account Type:</label>
+                            <div class="grid grid-cols-2 gap-2.5 mb-4">
+                                <button onclick="selectedRole='worker'; renderScreen(2);" class="p-2.5 rounded-2xl border-2 text-left transition flex items-center gap-2.5 ${selectedRole === 'worker' ? 'bg-softMint border-emerald-600 shadow-sm' : 'bg-white border-slate-200 hover:border-emerald-400'}">
+                                    <div class="w-8 h-8 rounded-xl ${selectedRole === 'worker' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-secondaryText'} flex items-center justify-center">
+                                        <i class="fa-solid fa-helmet-safety text-xs"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs font-bold text-primaryText">Worker</div>
+                                        <div class="text-[9px] text-secondaryText">Find Daily Jobs</div>
+                                    </div>
+                                </button>
+
+                                <button onclick="selectedRole='household'; renderScreen(2);" class="p-2.5 rounded-2xl border-2 text-left transition flex items-center gap-2.5 ${selectedRole === 'household' ? 'bg-softMint border-emerald-600 shadow-sm' : 'bg-white border-slate-200 hover:border-emerald-400'}">
+                                    <div class="w-8 h-8 rounded-xl ${selectedRole === 'household' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-secondaryText'} flex items-center justify-center">
+                                        <i class="fa-solid fa-house-user text-xs"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs font-bold text-primaryText">Household</div>
+                                        <div class="text-[9px] text-secondaryText">Hire Workers</div>
+                                    </div>
+                                </button>
+                            </div>
+                        ` : ''}
+
+                        <!-- Email Registration / Login Form -->
+                        <div class="space-y-3 animate-fade-in-up">
+                            ${isRegister ? `
+                                <div>
+                                    <label class="block text-xs font-bold text-primaryText mb-1">Full Name</label>
+                                    <div class="relative">
+                                        <i class="fa-solid fa-user absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                                        <input type="text" value="${selectedRole === 'worker' ? 'Gul Rehman' : 'Arbab Khattak'}" placeholder="Enter your full name" class="w-full pl-9 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-primaryText focus:ring-2 focus:ring-emerald-600 focus:outline-none shadow-sm">
+                                    </div>
+                                </div>
+                            ` : ''}
+
+                            <div>
+                                <label class="block text-xs font-bold text-primaryText mb-1">Email Address</label>
+                                <div class="relative">
+                                    <i class="fa-solid fa-envelope absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                                    <input type="email" id="auth-email-input" value="gul.rehman@rozgarconnect.pk" placeholder="name@example.com" class="w-full pl-9 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-primaryText focus:ring-2 focus:ring-emerald-600 focus:outline-none shadow-sm">
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="block text-xs font-bold text-primaryText">Password</label>
+                                    ${!isRegister ? `<button type="button" onclick="openForgotPassword()" class="text-[10px] text-emerald-700 font-bold hover:underline">Forgot Password?</button>` : ''}
+                                </div>
+                                <div class="relative">
+                                    <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                                    <input type="${showPassword ? 'text' : 'password'}" value="Rozgar@2026" placeholder="••••••••" class="w-full pl-9 pr-10 py-3 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-primaryText focus:ring-2 focus:ring-emerald-600 focus:outline-none shadow-sm">
+                                    <button type="button" onclick="showPassword=!showPassword; renderScreen(2);" class="absolute right-3.5 top-3 text-slate-400 hover:text-primaryText text-xs">
+                                        <i class="fa-solid ${showPassword ? 'fa-eye-slash' : 'fa-eye'}"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            ${isRegister ? `
+                                <div>
+                                    <label class="block text-xs font-bold text-primaryText mb-1">Confirm Password</label>
+                                    <div class="relative">
+                                        <i class="fa-solid fa-shield-halved absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                                        <input type="${showPassword ? 'text' : 'password'}" value="Rozgar@2026" placeholder="••••••••" class="w-full pl-9 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-primaryText focus:ring-2 focus:ring-emerald-600 focus:outline-none shadow-sm">
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Submit Auth Button & Switch Prompt -->
+                    <div class="pt-4 space-y-2.5">
+                        <button onclick="completeEmailAuth()" class="w-full bg-emeraldPrimary text-white font-bold py-3.5 rounded-2xl shadow-xl shadow-emerald-900/20 hover:bg-deepGreen transition active:scale-95 text-sm flex items-center justify-center gap-2">
+                            <span>${isRegister ? 'Create Account & Continue' : 'Sign In with Email'}</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+
+                        <p class="text-center text-[11px] text-secondaryText">
+                            ${isRegister
+                                ? `Already have an account? <button onclick="authMode='login'; renderScreen(2);" class="text-emerald-700 font-bold hover:underline">Sign In</button>`
+                                : `New user? <button onclick="authMode='register'; renderScreen(2);" class="text-emerald-700 font-bold hover:underline">Create an Account</button>`
+                            }
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openForgotPassword() {
+            const emailInput = document.getElementById('auth-email-input');
+            if (emailInput && emailInput.value.trim()) {
+                resetEmailValue = emailInput.value.trim();
+            }
+            forgotStep = 'email';
+            goToScreen(3); // Screen 04 – Forgot Password
+        }
+
+        function completeEmailAuth() {
+            if (authMode === 'login') {
+                alertAudio('Welcome back! Signed in successfully.');
+                goToScreen(8); // Worker Home
+            } else {
+                if (selectedRole === 'household') {
+                    alertAudio('Household account created! Welcome.');
+                    goToScreen(16); // Household Home
+                } else {
+                    alertAudio('Account created! Complete your worker profile.');
+                    goToScreen(4); // Language Selection
+                }
+            }
+        }
+
+        // --- Screen 04: Dedicated Forgot Password Page ---
+        function renderForgotPasswordScreen(t) {
+            const isSent = forgotStep === 'sent';
+            return `
+                <div class="flex-1 bg-lightBg flex flex-col justify-between p-6 overflow-y-auto app-scrollbar">
+                    <div>
+                        <!-- Top Bar -->
+                        <div class="flex items-center justify-between mb-6 pt-2">
+                            <button onclick="authMode='login'; goToScreen(2);" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-primaryText flex items-center justify-center shadow-sm">
+                                <i class="fa-solid fa-arrow-left text-xs"></i>
+                            </button>
+                            <span class="text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-semibold">Account Recovery</span>
+                        </div>
+
+                        ${!isSent ? `
+                            <div class="animate-fade-in-up">
+                                <div class="w-14 h-14 rounded-2xl bg-softMint border border-emerald-200 text-emerald-700 flex items-center justify-center mb-4 shadow-sm">
+                                    <i class="fa-solid fa-key text-xl"></i>
+                                </div>
+
+                                <h2 class="text-2xl font-bold text-primaryText mb-1.5">${t.forgotTitle}</h2>
+                                <p class="text-xs text-secondaryText leading-relaxed mb-6">${t.forgotSub}</p>
+
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-primaryText mb-1.5">Registered Email Address</label>
+                                        <div class="relative">
+                                            <i class="fa-solid fa-envelope absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+                                            <input type="email" id="forgot-email-field" value="${resetEmailValue}" oninput="resetEmailValue=this.value" placeholder="name@example.com" class="w-full pl-9 pr-4 py-3.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-primaryText focus:ring-2 focus:ring-emerald-600 focus:outline-none shadow-sm">
+                                        </div>
+                                    </div>
+
+                                    <div class="p-3.5 bg-white rounded-2xl border border-slate-200 flex items-start gap-2.5 shadow-sm">
+                                        <i class="fa-solid fa-circle-info text-emerald-600 text-xs mt-0.5"></i>
+                                        <p class="text-[11px] text-secondaryText leading-relaxed">
+                                            Check your inbox and spam folder for a secure password reset link from <span class="font-semibold text-primaryText">no-reply@rozgarconnect.pk</span>.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        ` : `
+                            <div class="animate-fade-in-up text-center pt-4">
+                                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4 shadow-inner">
+                                    <i class="fa-solid fa-envelope-circle-check text-2xl"></i>
+                                </div>
+
+                                <h2 class="text-xl font-bold text-primaryText mb-1.5">Reset Link Sent!</h2>
+                                <p class="text-xs text-secondaryText leading-relaxed mb-5">
+                                    We sent a password recovery link to:<br>
+                                    <span class="font-bold text-primaryText">${resetEmailValue}</span>
+                                </p>
+
+                                <div class="bg-white p-4 rounded-2xl border border-slate-200 text-left space-y-2.5 shadow-sm mb-4">
+                                    <div class="flex items-center gap-2 text-xs font-bold text-primaryText">
+                                        <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] flex items-center justify-center">1</span>
+                                        <span>Open the email in your inbox</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-xs font-bold text-primaryText">
+                                        <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] flex items-center justify-center">2</span>
+                                        <span>Tap "Reset My Password"</span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-xs font-bold text-primaryText">
+                                        <span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] flex items-center justify-center">3</span>
+                                        <span>Create a new password & sign in</span>
+                                    </div>
+                                </div>
+
+                                <button type="button" onclick="alertAudio('Reset email resent!')" class="text-xs text-emerald-700 font-bold hover:underline">
+                                    Didn't receive it? Resend Email
+                                </button>
+                            </div>
+                        `}
+                    </div>
+
+                    <!-- Bottom Actions -->
+                    <div class="pt-4 space-y-2.5">
+                        ${!isSent ? `
+                            <button onclick="submitForgotPassword()" class="w-full bg-emeraldPrimary text-white font-bold py-4 rounded-2xl shadow-xl shadow-emerald-900/20 hover:bg-deepGreen transition active:scale-95 text-sm flex items-center justify-center gap-2">
+                                <span>Send Reset Link</span>
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                        ` : `
+                            <button onclick="authMode='login'; forgotStep='email'; goToScreen(2);" class="w-full bg-emeraldPrimary text-white font-bold py-4 rounded-2xl shadow-xl shadow-emerald-900/20 hover:bg-deepGreen transition active:scale-95 text-sm flex items-center justify-center gap-2">
+                                <span>Back to Sign In</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        `}
+
+                        <p class="text-center text-[11px] text-secondaryText">
+                            Remembered your password? <button onclick="authMode='login'; forgotStep='email'; goToScreen(2);" class="text-emerald-700 font-bold hover:underline">Sign In</button>
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function submitForgotPassword() {
+            const field = document.getElementById('forgot-email-field');
+            if (field && field.value.trim()) {
+                resetEmailValue = field.value.trim();
+            }
+            forgotStep = 'sent';
+            renderScreen(3);
+            alertAudio('Password reset link sent!');
+        }
+
+        // --- Screen 05: Language Selection ---
+        function renderLanguageScreen(t) {
+            return `
+                <div class="flex-1 bg-lightBg flex flex-col justify-between p-6">
+                    <div>
+                        <div class="flex items-center justify-between mb-6 pt-2">
+                            <button onclick="goToScreen(2)" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-primaryText flex items-center justify-center shadow-sm"><i class="fa-solid fa-arrow-left text-xs"></i></button>
+                            <span class="text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-semibold">Step 1 of 4</span>
+                        </div>
+                        <h2 class="text-2xl font-bold text-primaryText mb-1">Select Language</h2>
+                        <p class="text-xs text-secondaryText mb-6">زبان منتخب کریں / پښتو ژبه وټاکئ</p>
+
+                        <div class="space-y-3">
+                            <div onclick="setPrototypeLang('ur'); nextScreen();" class="p-4 bg-white ${currentLang === 'ur' ? 'border-2 border-emerald-600 shadow-md' : 'border border-slate-200 shadow-sm'} rounded-2xl flex items-center justify-between cursor-pointer hover:border-emerald-500 transition">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl ${currentLang === 'ur' ? 'bg-softMint text-emerald-700' : 'bg-slate-100 text-secondaryText'} flex items-center justify-center"><i class="fa-solid fa-volume-high"></i></div>
+                                    <div><h4 class="font-bold text-sm text-primaryText font-urdu">اردو</h4><p class="text-[10px] text-secondaryText">Urdu (Pakistan)</p></div>
+                                </div>
+                                <div class="w-6 h-6 rounded-full ${currentLang === 'ur' ? 'bg-emerald-600 text-white flex items-center justify-center text-xs' : 'border-2 border-slate-300'}">${currentLang === 'ur' ? '<i class="fa-solid fa-check"></i>' : ''}</div>
+                            </div>
+
+                            <div onclick="setPrototypeLang('ps'); nextScreen();" class="p-4 bg-white ${currentLang === 'ps' ? 'border-2 border-emerald-600 shadow-md' : 'border border-slate-200 shadow-sm'} rounded-2xl flex items-center justify-between cursor-pointer hover:border-emerald-500 transition">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl ${currentLang === 'ps' ? 'bg-softMint text-emerald-700' : 'bg-slate-100 text-secondaryText'} flex items-center justify-center"><i class="fa-solid fa-volume-high"></i></div>
+                                    <div><h4 class="font-bold text-sm text-primaryText font-urdu">پښتو</h4><p class="text-[10px] text-secondaryText">Pashto (KPK)</p></div>
+                                </div>
+                                <div class="w-6 h-6 rounded-full ${currentLang === 'ps' ? 'bg-emerald-600 text-white flex items-center justify-center text-xs' : 'border-2 border-slate-300'}">${currentLang === 'ps' ? '<i class="fa-solid fa-check"></i>' : ''}</div>
+                            </div>
+
+                            <div onclick="setPrototypeLang('en'); nextScreen();" class="p-4 bg-white ${currentLang === 'en' ? 'border-2 border-emerald-600 shadow-md' : 'border border-slate-200 shadow-sm'} rounded-2xl flex items-center justify-between cursor-pointer hover:border-emerald-500 transition">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl ${currentLang === 'en' ? 'bg-softMint text-emerald-700' : 'bg-slate-100 text-secondaryText'} flex items-center justify-center"><i class="fa-solid fa-volume-high"></i></div>
+                                    <div><h4 class="font-bold text-sm text-primaryText">English</h4><p class="text-[10px] text-secondaryText">English</p></div>
+                                </div>
+                                <div class="w-6 h-6 rounded-full ${currentLang === 'en' ? 'bg-emerald-600 text-white flex items-center justify-center text-xs' : 'border-2 border-slate-300'}">${currentLang === 'en' ? '<i class="fa-solid fa-check"></i>' : ''}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <button onclick="nextScreen()" class="w-full bg-emeraldPrimary text-white font-semibold py-4 rounded-2xl shadow-xl shadow-emerald-900/20 hover:bg-deepGreen transition active:scale-95 text-sm">
+                            Continue <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Screen 06: Voice Registration ---
+        function renderVoiceRegScreen(t) {
+            return `
+                <div class="flex-1 bg-lightBg flex flex-col justify-between p-6">
+                    <div>
+                        <div class="flex items-center justify-between mb-4 pt-2">
+                            <button onclick="prevScreen()" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-primaryText flex items-center justify-center shadow-sm"><i class="fa-solid fa-arrow-left text-xs"></i></button>
+                            <span class="text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-semibold">Step 2 of 4</span>
+                        </div>
+                        <h2 class="text-2xl font-bold text-primaryText mb-1">Voice Registration</h2>
+                        <p class="text-xs text-secondaryText mb-6">Tap mic and state your name, trade, and years of experience.</p>
+
+                        <div class="flex flex-col items-center justify-center my-8">
+                            <div class="relative flex items-center justify-center">
+                                <div class="absolute w-36 h-36 rounded-full bg-emerald-100 animate-ping opacity-75"></div>
+                                <div class="w-24 h-24 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-2xl relative z-10 cursor-pointer" onclick="alertAudio('Recording audio...')">
+                                    <i class="fa-solid fa-microphone text-3xl"></i>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 h-10 mt-6">
+                                <div class="w-1.5 bg-emerald-600 rounded-full wave-bar-1"></div>
+                                <div class="w-1.5 bg-emerald-600 rounded-full wave-bar-2"></div>
+                                <div class="w-1.5 bg-emerald-600 rounded-full wave-bar-3"></div>
+                                <div class="w-1.5 bg-emerald-600 rounded-full wave-bar-4"></div>
+                                <div class="w-1.5 bg-emerald-600 rounded-full wave-bar-2"></div>
+                            </div>
+                            <span class="text-xs font-semibold text-emerald-700 mt-2">Listening... (Speak in Urdu or Pashto)</span>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="text-[10px] text-secondaryText font-bold uppercase mb-1">Live Transcription</div>
+                            <p class="text-xs font-medium text-primaryText">"زه ګل رحمان یم، ۶ کاله تجربه لرم، په پیښور کې راج مستری یم."</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <button onclick="nextScreen()" class="w-full bg-emeraldPrimary text-white font-semibold py-4 rounded-2xl shadow-xl shadow-emerald-900/20 hover:bg-deepGreen transition active:scale-95 text-sm">
+                            Confirm & Continue <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Screen 07: CNIC Verification ---
+        function renderCnicScreen(t) {
+            return `
+                <div class="flex-1 bg-lightBg flex flex-col justify-between p-6 overflow-y-auto app-scrollbar">
+                    <div>
+                        <div class="flex items-center justify-between mb-4 pt-2">
+                            <button onclick="prevScreen()" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-primaryText flex items-center justify-center shadow-sm"><i class="fa-solid fa-arrow-left text-xs"></i></button>
+                            <span class="text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-semibold">Step 3 of 4</span>
+                        </div>
+                        <h2 class="text-2xl font-bold text-primaryText mb-1">${t.cnicTitle}</h2>
+                        <p class="text-xs text-secondaryText mb-6">${t.cnicSub}</p>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-primaryText mb-1.5">Enter CNIC / Tazkira Number</label>
+                                <input type="text" value="17301-8492019-3" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-xs font-bold text-primaryText focus:ring-2 focus:ring-emerald-600 focus:outline-none tracking-widest font-mono">
+                            </div>
+
+                            <div onclick="alertAudio('Opening camera for CNIC Front...')" class="border-2 border-dashed border-slate-300 hover:border-emerald-600 bg-white p-5 rounded-2xl text-center cursor-pointer transition shadow-sm group">
+                                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto mb-2 group-hover:scale-105 transition">
+                                    <i class="fa-solid fa-id-card text-xl"></i>
+                                </div>
+                                <h4 class="font-bold text-xs text-primaryText mb-1">Upload CNIC Front Side</h4>
+                                <p class="text-[10px] text-secondaryText">Tap here to take photo or upload image</p>
+                                <span class="inline-block mt-3 px-3 py-1 bg-softMint text-emerald-800 rounded-lg text-[10px] font-semibold"><i class="fa-solid fa-check mr-1"></i> Verified Sample Ready</span>
+                            </div>
+
+                            <div onclick="alertAudio('Opening camera for CNIC Back...')" class="border-2 border-dashed border-slate-300 hover:border-emerald-600 bg-white p-5 rounded-2xl text-center cursor-pointer transition shadow-sm group">
+                                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto mb-2 group-hover:scale-105 transition">
+                                    <i class="fa-solid fa-address-card text-xl"></i>
+                                </div>
+                                <h4 class="font-bold text-xs text-primaryText mb-1">Upload CNIC Back Side</h4>
+                                <p class="text-[10px] text-secondaryText">Tap here to photograph back side</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4">
+                        <button onclick="nextScreen()" class="w-full bg-emeraldPrimary text-white font-semibold py-4 rounded-2xl shadow-xl shadow-emerald-900/20 hover:bg-deepGreen transition active:scale-95 flex items-center justify-center gap-2 text-sm">
+                            <span>Verify & Continue</span> <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Screen 08: Select Profession ---
+        function renderSelectProfScreen(t) {
+            return `
+                <div class="flex-1 bg-lightBg flex flex-col justify-between p-6 overflow-y-auto app-scrollbar">
+                    <div>
+                        <div class="flex items-center justify-between mb-4 pt-2">
+                            <button onclick="prevScreen()" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-primaryText flex items-center justify-center shadow-sm"><i class="fa-solid fa-arrow-left text-xs"></i></button>
+                            <span class="text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-semibold">Step 4 of 4</span>
+                        </div>
+                        <h2 class="text-2xl font-bold text-primaryText mb-1">Select Profession</h2>
+                        <p class="text-xs text-secondaryText mb-6">پیشه منتخب کریں / خپله مسلک وټاکئ</p>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div onclick="alertAudio('Selected Mason')" class="p-4 bg-softMint border-2 border-emerald-600 rounded-2xl flex flex-col items-center text-center cursor-pointer shadow-sm">
+                                <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center mb-2 shadow"><i class="fa-solid fa-helmet-safety text-lg"></i></div>
+                                <h4 class="font-bold text-xs text-primaryText">Mason (راج مستری)</h4>
+                                <span class="text-[9px] text-emerald-800 mt-1 font-semibold">Selected</span>
+                            </div>
+                            <div onclick="alertAudio('Selected Plumber')" class="p-4 bg-white border border-slate-200 rounded-2xl flex flex-col items-center text-center cursor-pointer hover:border-emerald-500 transition shadow-sm">
+                                <div class="w-12 h-12 rounded-xl bg-slate-100 text-emerald-700 flex items-center justify-center mb-2"><i class="fa-solid fa-faucet-drip text-lg"></i></div>
+                                <h4 class="font-bold text-xs text-primaryText">Plumber</h4>
+                            </div>
+                            <div onclick="alertAudio('Selected Carpenter')" class="p-4 bg-white border border-slate-200 rounded-2xl flex flex-col items-center text-center cursor-pointer hover:border-emerald-500 transition shadow-sm">
+                                <div class="w-12 h-12 rounded-xl bg-slate-100 text-emerald-700 flex items-center justify-center mb-2"><i class="fa-solid fa-hammer text-lg"></i></div>
+                                <h4 class="font-bold text-xs text-primaryText">Carpenter</h4>
+                            </div>
+                            <div onclick="alertAudio('Selected Painter')" class="p-4 bg-white border border-slate-200 rounded-2xl flex flex-col items-center text-center cursor-pointer hover:border-emerald-500 transition shadow-sm">
+                                <div class="w-12 h-12 rounded-xl bg-slate-100 text-emerald-700 flex items-center justify-center mb-2"><i class="fa-solid fa-paint-roller text-lg"></i></div>
+                                <h4 class="font-bold text-xs text-primaryText">Painter</h4>
+                            </div>
+                            <div onclick="alertAudio('Selected Electrician')" class="p-4 bg-white border border-slate-200 rounded-2xl flex flex-col items-center text-center cursor-pointer hover:border-emerald-500 transition shadow-sm">
+                                <div class="w-12 h-12 rounded-xl bg-slate-100 text-emerald-700 flex items-center justify-center mb-2"><i class="fa-solid fa-bolt text-lg"></i></div>
+                                <h4 class="font-bold text-xs text-primaryText">Electrician</h4>
+                            </div>
+                            <div onclick="alertAudio('Selected Helper')" class="p-4 bg-white border border-slate-200 rounded-2xl flex flex-col items-center text-center cursor-pointer hover:border-emerald-500 transition shadow-sm">
+                                <div class="w-12 h-12 rounded-xl bg-slate-100 text-emerald-700 flex items-center justify-center mb-2"><i class="fa-solid fa-people-carry-box text-lg"></i></div>
+                                <h4 class="font-bold text-xs text-primaryText">General Helper</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4">
+                        <button onclick="nextScreen()" class="w-full bg-emeraldPrimary text-white font-semibold py-4 rounded-2xl shadow-xl shadow-emerald-900/20 hover:bg-deepGreen transition active:scale-95 text-sm">
+                            Complete Registration <i class="fa-solid fa-check ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Screen 09: Worker Home Screen ---
+        function renderWorkerHomeScreen(t) {
+            return `
+                <div class="flex-1 bg-lightBg flex flex-col justify-between overflow-y-auto app-scrollbar">
+                    <div class="p-5">
+                        <div class="flex items-center justify-between mb-4 pt-2">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center border-2 border-emerald-200 shadow-sm">
+                                    GR
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-secondaryText font-medium">Assalam-o-Alaikum</p>
+                                    <h3 class="font-bold text-sm text-primaryText">Gul Rehman</h3>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-1 bg-emerald-100 text-emerald-800 rounded-lg text-[10px] font-bold"><i class="fa-solid fa-circle text-[8px] text-emerald-600 mr-1"></i> Available</span>
+                                <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-primaryText shadow-sm relative cursor-pointer" onclick="alertAudio('No new notifications')">
+                                    <i class="fa-solid fa-bell text-sm"></i>
+                                    <span class="absolute top-2 right-2 w-2 h-2 bg-amber-500 rounded-full"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="relative mb-4">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                            <input type="text" placeholder="Search daily-wage jobs in Peshawar..." class="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-xs text-primaryText focus:outline-none focus:ring-2 focus:ring-emerald-600 shadow-sm">
+                        </div>
+
+                        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar mb-4 pb-1">
+                            <span class="px-3 py-1.5 bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm whitespace-nowrap">All Jobs</span>
+                            <span class="px-3 py-1.5 bg-white border border-slate-200 text-secondaryText text-xs font-medium rounded-xl whitespace-nowrap shadow-sm">Mason</span>
+                            <span class="px-3 py-1.5 bg-white border border-slate-200 text-secondaryText text-xs font-medium rounded-xl whitespace-nowrap shadow-sm">Plumber</span>
+                            <span class="px-3 py-1.5 bg-white border border-slate-200 text-secondaryText text-xs font-medium rounded-xl whitespace-nowrap shadow-sm">Electrician</span>
+                            <span class="px-3 py-1.5 bg-white border border-slate-200 text-secondaryText text-xs font-medium rounded-xl whitespace-nowrap shadow-sm">Painter</span>
+                        </div>
+
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="font-bold text-xs text-primaryText uppercase tracking-wider">Featured Jobs Nearby</h4>
+                            <span class="text-[10px] text-emerald-700 font-bold cursor-pointer hover:underline">View All (14)</span>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div onclick="goToScreen(9)" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-500 transition cursor-pointer">
+                                <div class="flex items-start justify-between mb-2">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-xl bg-softMint text-emerald-700 flex items-center justify-center font-bold">
+                                            <i class="fa-solid fa-helmet-safety"></i>
+                                        </div>
+                                        <div>
+                                            <h5 class="font-bold text-xs text-primaryText">Boundary Wall Masonry</h5>
+                                            <p class="text-[10px] text-secondaryText">Hayatabad Phase 3, Peshawar</p>
+                                        </div>
+                                    </div>
+                                    <span class="px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg text-xs font-bold font-mono">PKR 2,500/day</span>
+                                </div>
+                                <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[10px] text-secondaryText">
+                                    <span class="flex items-center gap-1"><i class="fa-solid fa-location-dot text-emerald-600"></i> 1.2 km away</span>
+                                    <span class="flex items-center gap-1"><i class="fa-solid fa-clock text-emerald-600"></i> Today, 8:00 AM</span>
+                                </div>
+                            </div>
+
+                            <div onclick="goToScreen(9)" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-500 transition cursor-pointer">
+                                <div class="flex items-start justify-between mb-2">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-xl bg-softMint text-emerald-700 flex items-center justify-center font-bold">
+                                            <i class="fa-solid fa-faucet-drip"></i>
+                                        </div>
+                                        <div>
+                                            <h5 class="font-bold text-xs text-primaryText">Water Pipe Installation</h5>
+                                            <p class="text-[10px] text-secondaryText">University Town, Peshawar</p>
+                                        </div>
+                                    </div>
+                                    <span class="px-2.5 py-1 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg text-xs font-bold font-mono">PKR 2,200/day</span>
+                                </div>
+                                <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[10px] text-secondaryText">
+                                    <span class="flex items-center gap-1"><i class="fa-solid fa-location-dot text-emerald-600"></i> 2.8 km away</span>
+                                    <span class="flex items-center gap-1"><i class="fa-solid fa-clock text-emerald-600"></i> Tomorrow</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${renderWorkerBottomNav(0)}
+                </div>
+            `;
+        }
+
+        // --- Screen 10: Job Details ---
+        function renderJobDetailsScreen(t) {
+            return `
+                <div class="flex-1 bg-lightBg flex flex-col justify-between overflow-y-auto app-scrollbar">
+                    <div class="p-5">
+                        <div class="flex items-center justify-between mb-4 pt-2">
+                            <button onclick="prevScreen()" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-primaryText flex items-center justify-center shadow-sm"><i class="fa-solid fa-arrow-left text-xs"></i></button>
+                            <span class="text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-semibold">Job Details</span>
+                            <div class="w-9 h-9"></div>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm mb-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="px-2.5 py-1 bg-softMint text-emerald-800 rounded-lg text-xs font-semibold">Verified Household</span>
+                                <span class="font-bold text-amber-600 font-mono text-sm bg-amber-50 px-2.5 py-1 rounded-lg">PKR 2,500 / day</span>
+                            </div>
+                            <h2 class="text-lg font-bold text-primaryText mb-1">Boundary Wall Masonry & Plaster</h2>
+                            <p class="text-xs text-secondaryText flex items-center gap-1 mb-4"><i class="fa-solid fa-location-dot text-emerald-600"></i> House #42, Street 3, Hayatabad Phase 3, Peshawar</p>
+
+                            <div class="grid grid-cols-2 gap-3 mb-4">
+                                <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                                    <span class="text-[10px] text-secondaryText block">Work Date</span>
+                                    <span class="text-xs font-bold text-primaryText">Tomorrow, 18 Nov</span>
+                                </div>
+                                <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                                    <span class="text-[10px] text-secondaryText block">Duration</span>
+                                    <span class="text-xs font-bold text-primaryText">Full Day (8 Hours)</span>
+                                </div>
+                            </div>
+
+                            <h4 class="font-bold text-xs text-primaryText uppercase mb-1">Employer Information</h4>
+                            <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl border border-slate-100 mb-4">
+                                <div class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">AK</div>
+                                <div>
+                                    <h5 class="font-bold text-xs text-primaryText">Arbab Khattak</h5>
+                                    <p class="text-[10px] text-secondaryText"><i class="fa-solid fa-star text-amber-500"></i> 4.9 (38 Reviews) • Verified</p>
+                                </div>
+                            </div>
+
+                            <h4 class="font-bold text-xs text-primaryText uppercase mb-1">Job Description</h4>
+                            <p class="text-xs text-secondaryText leading-relaxed mb-4">
+                                Need experienced mason for repairing boundary wall and cement plastering. Cement and bricks provided at site. Tea and lunch included.
+                            </p>
+
+                            <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <i class="fa-solid fa-volume-high text-emerald-700"></i>
+                                    <span class="text-xs font-semibold text-emerald-900">Listen Audio Description</span>
+                                </div>
+                                <button onclick="alertAudio('Playing voice note...')" class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow"><i class="fa-solid fa-play text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-white border-t border-slate-200 sticky bottom-0">
+                        <button onclick="goToScreen(10)" class="w-full bg-emeraldPrimary text-white font-semibold py-4 rounded-2xl shadow-xl shadow-emerald-900/20 hover:bg-deepGreen transition text-sm flex items-center justify-center gap-2">
+                            <span>Accept Job Offer (PKR 2,500)</span> <i class="fa-solid fa-check"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Screen 11: Live Worker Tracking Map ---
+        function renderLiveMapScreen(t) {
+            return `
+                <div class="flex-1 bg-slate-900 flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute inset-0 opacity-40 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                    
+                    <div class="p-4 pt-6 z-10 flex items-center justify-between bg-slate-900/80 backdrop-blur border-b border-slate-800">
+                        <button onclick="prevScreen()" class="w-9 h-9 rounded-xl bg-slate-800 text-white border border-slate-700 flex items-center justify-center"><i class="fa-solid fa-arrow-left text-xs"></i></button>
+                        <div class="text-center">
+                            <h3 class="text-xs font-bold text-white">Worker On The Way</h3>
+                            <p class="text-[10px] text-emerald-400">Gul Rehman is arriving in 8 mins</p>
+                        </div>
+                        <span class="px-2 py-1 bg-emerald-900/60 text-emerald-300 rounded-lg text-[10px] font-mono border border-emerald-700/50">LIVE</span>
+                    </div>
+
+                    <div class="flex-1 flex flex-col items-center justify-center relative">
+                        <div class="absolute w-48 h-48 rounded-full border border-emerald-500/30 animate-radar"></div>
+                        <div class="absolute w-28 h-28 rounded-full border border-emerald-500/50 animate-radar" style="animation-delay: 0.8s"></div>
+                        
+                        <div class="absolute top-12 bg-white px-3 py-1.5 rounded-xl shadow-xl border border-slate-200 flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                            <span class="text-xs font-bold text-primaryText">Job Site: Hayatabad</span>
+                        </div>
+
+                        <div class="relative z-20 flex flex-col items-center animate-bounce">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-2xl border-2 border-white">
+                                <i class="fa-solid fa-person-digging text-lg"></i>
+                            </div>
+                            <span class="mt-1 px-2.5 py-0.5 bg-slate-900 text-white rounded-md text-[10px] font-semibold border border-slate-700 shadow">Gul Rehman (Mason)</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/95 backdrop-blur p-5 border-t border-slate-800 rounded-t-3xl z-20 text-white">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-2xl bg-emerald-800 border border-emerald-600 flex items-center justify-center font-bold text-sm">GR</div>
+                                <div>
+                                    <h4 class="font-bold text-sm">Gul Rehman</h4>
+                                    <p class="text-[10px] text-slate-400">Mason • 4.9 Rating (142 Jobs)</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs font-mono font-bold text-emerald-400">1.4 km</span>
+                                <p class="text-[10px] text-slate-400">Distance</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="alertAudio('Calling worker...')" class="py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-2 shadow">
+                                <i class="fa-solid fa-phone"></i> <span>Call Worker</span>
+                            </button>
+                            <button onclick="goToScreen(14)" class="py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 border border-slate-700">
+                                <i class="fa-solid fa-comment"></i> <span>Chat / Audio</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Screen 12: Post a Job ---
+        function renderPostJobScreen(t) {
+            return `
+                <div class="flex-1 bg-lightBg flex flex-col justify-between overflow-y-auto app-scrollbar">
+                    <div class="p-5">
+                        <div class="flex items-center justify-between mb-4 pt-2">
+                            <button onclick="prevScreen()" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-primaryText flex items-center justify-center shadow-sm"><i class="fa-solid fa-arrow-left text-xs"></i></button>
+                            <span class="text-xs bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full font-semibold">Post New Job</span>
+                            <div class="w-9 h-9"></div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-primaryText mb-1">Select Profession Required</label>
+                                <select class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-primaryText focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                                    <option>Mason (راج مستری)</option>
+                                    <option>Plumber</option>
+                                    <option>Electrician</option>
+                                    <option>Painter</option>
+                                    <option>General Helper</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-primaryText mb-1">Daily Wage Offer (PKR)</label>
+                                <input type="text" value="2500" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-xs font-bold text-primaryText font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-primaryText mb-1">Location / Address</label>
+                                <input type="text" value="Hayatabad Phase 3, Peshawar" class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-primaryText focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                            </div>
+
+                            <div onclick="alertAudio('Recording voice job post...')" class="border-2 border-dashed border-slate-300 hover:border-emerald-600 bg-white p-4 rounded-2xl text-center cursor-pointer transition shadow-sm">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto mb-2">
+                                    <i class="fa-solid fa-microphone text-base"></i>
+                                </div>
+                                <h4 class="font-bold text-xs text-primaryText">Record Voice Description</h4>
+                                <p class="text-[10px] text-secondaryText">Speak job details in Urdu or Pashto for workers</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-white border-t border-slate-200 sticky bottom-0">
+                        <button onclick="alertAudio('Job published! Nearby workers notified.'); nextScreen();" class="w-full bg-emeraldPrimary text-white font-semibold py-4 rounded-2xl shadow-xl shadow-emerald-900/20 hover:bg-deepGreen transition text-sm flex items-center justify-center gap-2">
+                            <span>Publish Job Now</span> <i class="fa-solid fa-circle-check"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Screen 13: My Jobs ---
+        function renderMyJobsScreen(t) {
+            return `
+                <div class="flex-1 bg-lightBg flex flex-col justify-between overflow-y-auto app-scrollbar">
+                    <div class="p-5">
+                        <div class="flex items-center justify-between mb-4 pt-2">
+                            <h2 class="text-xl font-bold text-primaryText">My Jobs</h2>
+                            <span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-semibold">Active</span>
+                        </div>
+
+                        <div class="bg-white p-1 rounded-xl border border-slate-200 flex items-center mb-4 shadow-sm">
+                            <button class="flex-1 py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold shadow">Active (1)</button>
+                            <button class="flex-1 py-2 text-secondaryText rounded-lg text-xs font-medium">Pending</button>
+                            <button class="flex-1 py-2 text-secondaryText rounded-lg text-xs font-medium">Completed</button>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded text-[10px] font-bold">In Progress</span>
+                                    <span class="text-xs font-bold text-amber-600 font-mono">PKR 2,500</span>
+                                </div>
+                                <h4 class="font-bold text-xs text-primaryText mb-1">Boundary Wall Masonry</h4>
+                                <p class="text-[10px] text-secondaryText mb-3">Hayatabad Phase 3, Peshawar</p>
+                                <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[10px]">
+                                    <span class="text-secondaryText"><i class="fa-solid fa-user text-emerald-600 mr-1"></i> Arbab Khattak</span>
+                                    <button onclick="goToScreen(9)" class="text-emerald-700 font-bold hover:underline">View Details <i class="fa-solid fa-arrow-right"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${renderWorkerBottomNav(1)}
+                </div>
+            `;
+        }
+
+        // --- Screen 14: Messages ---
+        function renderMessagesScreen(t) {
+            return `
+                <div class="flex-1 bg-lightBg flex flex-col justify-between overflow-y-auto app-scrollbar">
+                    <div class="p-5">
+                        <div class="flex items-center justify-between mb-4 pt-2">
+                            <h2 class="text-xl font-bold text-primaryText">Messages</h2>
+                            <span class="text-xs bg-softMint text-emerald-800 px-2.5 py-1 rounded-full font-semibold">Auto-Translate</span>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div onclick="goToScreen(14)" class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:border-emerald-500 transition">
+                                <div class="flex items-center gap-3">
+                                    <div class="relative">
+                                        <div class="w-11 h-11 rounded-full font-bold flex items-center justify-center text-emerald-800 bg-emerald-50">AK</div>
+                                        <div class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white"></div>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-xs text-primaryText">Arbab Khattak</h4>
+                                        <p class="text-[10px] text-secondaryText truncate max-w-[180px]">سلام ګل رحمان، سبا په ۸ بجې راځئ؟</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-[9px] text-secondaryText">10:42 AM</span>
+                                    <span class="w-4 h-4 bg-emerald-600 text-white rounded-full text-[9px] font-bold mx-auto mt-1 flex items-center justify-center">1</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${renderWorkerBottomNav(2)}
+                </div>
+            `;
+        }
+
+        // --- Screen 15: Voice Translation Chat ---
+        function renderChatScreen(t) {
+            return `
+                <div class="flex-1 bg-lightBg flex flex-col justify-between">
+                    <div class="p-4 pt-6 bg-white border-b border-slate-200 flex items-center justify-between shadow-sm">
+                        <div class="flex items-center gap-3">
+                            <button onclick="prevScreen()" class="w-8 h-8 rounded-lg bg-slate-100 text-primaryText flex items-center justify-center"><i class="fa-solid fa-arrow-left text-xs"></i></button>
+                            <div class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-800 font-bold flex items-center justify-center text-xs">AK</div>
+                            <div>
+                                <h4 class="font-bold text-xs text-primaryText">Arbab Khattak</h4>
+                                <span class="text-[9px] text-emerald-600 font-semibold"><i class="fa-solid fa-circle text-[6px]"></i> Online • Pashto ⇄ Urdu</span>
+                            </div>
+                        </div>
+                        <button onclick="alertAudio('Calling...')" class="w-9 h-9 rounded-xl bg-softMint text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-phone text-xs"></i></button>
+                    </div>
+
+                    <div class="flex-1 p-4 overflow-y-auto app-scrollbar space-y-3">
+                        <div class="flex justify-start">
+                            <div class="bg-white border border-slate-200 p-3 rounded-2xl rounded-tl-sm max-w-[80%] shadow-sm">
+                                <p class="text-xs text-primaryText font-medium mb-1">سلام ګل رحمان، سبا په ۸ بجې راځئ؟</p>
+                                <p class="text-[10px] text-emerald-700 bg-emerald-50 px-2 py-1 rounded font-medium">اردو: سلام گل رحمان، کل صبح 8 بجے آ رہے ہیں؟</p>
+                                <span class="text-[9px] text-secondaryText mt-1 block text-right">10:40 AM</span>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end">
+                            <div class="bg-emerald-700 text-white p-3 rounded-2xl rounded-tr-sm max-w-[80%] shadow-sm">
+                                <p class="text-xs font-medium mb-1">هو خان صاحب، زه به په وخت رارسېږم.</p>
+                                <p class="text-[10px] text-emerald-200 bg-emerald-900/60 px-2 py-1 rounded font-medium">English: Yes Khan Sahib, I will arrive on time.</p>
+                                <span class="text-[9px] text-emerald-200 mt-1 block text-right">10:42 AM</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+                        <input type="text" placeholder="Type or hold mic to speak..." class="flex-1 bg-lightBg border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-primaryText focus:outline-none">
+                        <button onclick="alertAudio('Recording voice message...')" class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-lg hover:bg-emerald-500 transition">
+                            <i class="fa-solid fa-microphone text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Screen 16: Worker Profile ---
+        function renderProfileScreen(t) {
+            return `
+                <div class="flex-1 bg-lightBg flex flex-col justify-between overflow-y-auto app-scrollbar">
+                    <div class="p-5">
+                        <div class="flex items-center justify-between mb-4 pt-2">
+                            <h2 class="text-xl font-bold text-primaryText">Worker Profile</h2>
+                            <span class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-semibold">Verified</span>
+                        </div>
+
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-center mb-4">
+                            <div class="w-20 h-20 rounded-full bg-emerald-600 text-white font-bold text-xl flex items-center justify-center mx-auto mb-3 border-4 border-emerald-100 shadow">
+                                GR
+                            </div>
+                            <h3 class="font-bold text-base text-primaryText">Gul Rehman (ګل رحمان)</h3>
+                            <p class="text-[11px] text-secondaryText mb-1">gul.rehman@rozgarconnect.pk</p>
+                            <p class="text-xs text-emerald-700 font-semibold mb-1">Mason (راج مستری) • Peshawar</p>
+                            <div class="flex items-center justify-center gap-1 text-xs text-amber-500 font-bold mb-3">
+                                <i class="fa-solid fa-star"></i> 4.9 <span class="text-secondaryText font-normal">(142 Jobs Completed)</span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 text-left pt-3 border-t border-slate-100">
+                                <div>
+                                    <span class="text-[10px] text-secondaryText block">CNIC Status</span>
+                                    <span class="text-xs font-bold text-emerald-700"><i class="fa-solid fa-shield-halved"></i> Verified</span>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] text-secondaryText block">Experience</span>
+                                    <span class="text-xs font-bold text-primaryText">6 Years</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div onclick="alertAudio('Editing profile...')" class="bg-white p-3.5 rounded-xl border border-slate-200 flex items-center justify-between cursor-pointer shadow-sm">
+                                <span class="text-xs font-bold text-primaryText">Edit Skills & Voice Bio</span>
+                                <i class="fa-solid fa-chevron-right text-xs text-secondaryText"></i>
+                            </div>
+                            <div onclick="goToScreen(4)" class="bg-white p-3.5 rounded-xl border border-slate-200 flex items-center justify-between cursor-pointer shadow-sm">
+                                <span class="text-xs font-bold text-primaryText">Change App Language (اردو / پښتو)</span>
+                                <i class="fa-solid fa-chevron-right text-xs text-secondaryText"></i>
+                            </div>
+                            <div onclick="resetPrototype()" class="bg-red-50 p-3.5 rounded-xl border border-red-200 flex items-center justify-between cursor-pointer shadow-sm">
+                                <span class="text-xs font-bold text-red-700">Sign Out</span>
+                                <i class="fa-solid fa-right-from-bracket text-xs text-red-600"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${renderWorkerBottomNav(3)}
+                </div>
+            `;
+        }
+
+        // --- Screen 17: Household Home Screen ---
+        function renderHouseholdHomeScreen(t) {
+            return `
+                <div class="flex-1 bg-lightBg flex flex-col justify-between overflow-y-auto app-scrollbar">
+                    <div class="p-5">
+                        <div class="flex items-center justify-between mb-4 pt-2">
+                            <div>
+                                <p class="text-[10px] text-secondaryText">Welcome back</p>
+                                <h3 class="font-bold text-sm text-primaryText">Arbab Khattak (Household)</h3>
+                            </div>
+                            <div class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-primaryText shadow-sm relative">
+                                <i class="fa-solid fa-bell text-sm"></i>
+                                <span class="absolute top-2 right-2 w-2 h-2 bg-amber-500 rounded-full"></span>
+                            </div>
+                        </div>
+
+                        <div onclick="goToScreen(11)" class="bg-gradient-to-r from-emerald-700 to-teal-600 text-white p-5 rounded-2xl shadow-lg mb-5 cursor-pointer hover:opacity-95 transition">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-bold text-sm mb-1">Need Daily-Wage Workers?</h4>
+                                    <p class="text-[10px] text-emerald-100">Post a job in seconds with voice or text.</p>
+                                </div>
+                                <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-white"><i class="fa-solid fa-plus text-base"></i></div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="font-bold text-xs text-primaryText uppercase tracking-wider">Available Workers Nearby</h4>
+                            <span onclick="goToScreen(10)" class="text-[10px] text-emerald-700 font-bold cursor-pointer hover:underline">View Map</span>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center text-xs">GR</div>
+                                    <div>
+                                        <h5 class="font-bold text-xs text-primaryText">Gul Rehman (Mason)</h5>
+                                        <p class="text-[10px] text-secondaryText"><i class="fa-solid fa-star text-amber-500"></i> 4.9 • Hayatabad (1.2 km away)</p>
+                                    </div>
+                                </div>
+                                <button onclick="goToScreen(10)" class="px-3 py-1.5 bg-emerald-600 text-white text-xs font-semibold rounded-xl shadow">Hire</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${renderHouseholdBottomNav(0)}
+                </div>
+            `;
+        }
+
+        // --- Navigation Helper Bar Functions ---
+        function renderWorkerBottomNav(activeIdx) {
+            const items = [
+                { idx: 8, icon: "fa-house", label: "Home" },
+                { idx: 12, icon: "fa-briefcase", label: "My Jobs" },
+                { idx: 13, icon: "fa-comments", label: "Messages" },
+                { idx: 15, icon: "fa-user", label: "Profile" }
+            ];
+
+            return `
+                <div class="bg-white border-t border-slate-200 px-4 py-2 flex items-center justify-around sticky bottom-0 z-20 shadow-lg">
+                    ${items.map((item, i) => `
+                        <button onclick="goToScreen(${item.idx})" class="flex flex-col items-center py-1 px-3 rounded-xl transition ${activeIdx === i ? 'text-emerald-700 font-bold bg-softMint' : 'text-secondaryText hover:text-primaryText'}">
+                            <i class="fa-solid ${item.icon} text-base mb-0.5"></i>
+                            <span class="text-[10px]">${item.label}</span>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderHouseholdBottomNav(activeIdx) {
+            const items = [
+                { idx: 16, icon: "fa-house", label: "Home" },
+                { idx: 11, icon: "fa-circle-plus", label: "Post Job" },
+                { idx: 12, icon: "fa-briefcase", label: "My Jobs" },
+                { idx: 15, icon: "fa-user", label: "Profile" }
+            ];
+
+            return `
+                <div class="bg-white border-t border-slate-200 px-4 py-2 flex items-center justify-around sticky bottom-0 z-20 shadow-lg">
+                    ${items.map((item, i) => `
+                        <button onclick="goToScreen(${item.idx})" class="flex flex-col items-center py-1 px-3 rounded-xl transition ${activeIdx === i ? 'text-emerald-700 font-bold bg-softMint' : 'text-secondaryText hover:text-primaryText'}">
+                            <i class="fa-solid ${item.icon} text-base mb-0.5"></i>
+                            <span class="text-[10px]">${item.label}</span>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function alertAudio(msg) {
+            const existing = document.querySelector('.proto-toast');
+            if (existing) existing.remove();
+            const toast = document.createElement('div');
+            toast.className = "proto-toast absolute bottom-16 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white text-xs px-4 py-2 rounded-xl shadow-2xl z-50 transition-all duration-300 font-medium border border-slate-700 flex items-center gap-2 whitespace-nowrap";
+            toast.innerHTML = `<i class="fa-solid fa-circle-info text-emerald-400"></i> ${msg}`;
+            document.getElementById('phone-screen').appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 2500);
+        }
+    </script>
+</body>
+</html>

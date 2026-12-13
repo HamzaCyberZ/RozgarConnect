@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+  --color-emeraldPrimary: #059669;
+  --color-deepGreen: #064E3B;
+  --color-softMint: #ECFDF5;
+  --color-pureWhite: #FFFFFF;
+  --color-lightBg: #F8FAFC;
+  --color-primaryText: #0F172A;
+  --color-secondaryText: #64748B;
+  --color-accentAmber: #F59E0B;
+
+  --font-sans: "Inter", "Noto Sans Arabic", sans-serif;
+  --font-urdu: "Noto Sans Arabic", sans-serif;
+}
+
+.app-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.app-scrollbar::-webkit-scrollbar-track {
+  background: #F8FAFC;
+}
+.app-scrollbar::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes pulse-subtle {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.04); opacity: 0.92; }
+}
+.animate-pulse-subtle {
+  animation: pulse-subtle 2.5s infinite ease-in-out;
+}
+
+@keyframes splash-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+.animate-splash-float {
+  animation: splash-float 2.8s infinite ease-in-out;
+}
+
+@keyframes splash-progress {
+  0% { width: 0%; }
+  100% { width: 100%; }
+}
+.animate-splash-progress {
+  animation: splash-progress 2.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes fade-in-up {
+  0% { opacity: 0; transform: translateY(12px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in-up {
+  animation: fade-in-up 0.5s ease-out forwards;
+}
+
+@keyframes wave {
+  0%, 100% { height: 8px; }
+  50% { height: 32px; }
+}
+.wave-bar-1 { animation: wave 1.2s infinite ease-in-out; }
+.wave-bar-2 { animation: wave 0.8s infinite ease-in-out 0.2s; }
+.wave-bar-3 { animation: wave 1.5s infinite ease-in-out 0.4s; }
+.wave-bar-4 { animation: wave 0.9s infinite ease-in-out 0.1s; }
+
+@keyframes radar-ping {
+  0% { transform: scale(0.5); opacity: 0.8; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+.animate-radar {
+  animation: radar-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}

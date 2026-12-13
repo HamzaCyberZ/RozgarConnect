@@ -1,0 +1,6 @@
+{
+  "name": "RozgarConnect",
+  "description": "Trusted daily-wage worker and household ecosystem for Peshawar, Pakistan with Supabase authentication, real-time jobs, live worker tracking, and multilingual voice chat.",
+  "requestFramePermissions": ["microphone", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
