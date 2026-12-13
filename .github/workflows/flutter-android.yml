@@ -1,4 +1,4 @@
-name: Flutter Android APK
+name: RozgarConnect Frontend Demo APK
 
 on:
   push:
@@ -52,28 +52,8 @@ jobs:
       - name: Run Flutter tests
         run: flutter test --no-pub
 
-      - name: Check Supabase build configuration
-        id: supabase
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-        run: |
-          if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_ANON_KEY" ]; then
-            echo "configured=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Add SUPABASE_URL and SUPABASE_ANON_KEY repository secrets to produce a connected release APK."
-          fi
-
-      - name: Build release APK
-        if: steps.supabase.outputs.configured == 'true'
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-        run: |
-          flutter build apk --release \
-            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
-            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+      - name: Build frontend-only release APK
+        run: flutter build apk --release --dart-define=DEMO_MODE=true
 
       - name: Upload release APK
         if: steps.supabase.outputs.configured == 'true'
