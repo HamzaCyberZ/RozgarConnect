@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'demo_mode.dart';
 
 const String kSupabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const String kSupabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
@@ -11,8 +12,9 @@ const String kSupabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  const demoMode = bool.fromEnvironment('DEMO_MODE', defaultValue: false);
   var supabaseReady = false;
-  if (kSupabaseUrl.isNotEmpty && kSupabaseAnonKey.isNotEmpty) {
+  if (!demoMode && kSupabaseUrl.isNotEmpty && kSupabaseAnonKey.isNotEmpty) {
     try {
       await Supabase.initialize(
         url: kSupabaseUrl,
@@ -25,13 +27,14 @@ Future<void> main() async {
     }
   }
 
-  runApp(RozgarConnectApp(supabaseReady: supabaseReady));
+  runApp(RozgarConnectApp(supabaseReady: supabaseReady, demoMode: demoMode));
 }
 
 class RozgarConnectApp extends StatelessWidget {
   final bool supabaseReady;
+  final bool demoMode;
 
-  const RozgarConnectApp({super.key, required this.supabaseReady});
+  const RozgarConnectApp({super.key, required this.supabaseReady, this.demoMode = false});
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +49,7 @@ class RozgarConnectApp extends StatelessWidget {
         ),
         scaffoldBackgroundColor: const Color(0xFFF8FAFC),
       ),
-      home: supabaseReady ? const RootRouter() : const SupabaseSetupScreen(),
+      home: demoMode ? const DemoModeScreen() : (supabaseReady ? const RootRouter() : const SupabaseSetupScreen()),
     );
   }
 }
