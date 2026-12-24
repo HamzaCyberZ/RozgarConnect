@@ -2,33 +2,37 @@
 
 ### Connecting Skills. Creating Opportunities.
 
-RozgarConnect is a Flutter-based mobile application concept designed to connect households with skilled daily-wage workers in Peshawar, Pakistan. The platform aims to make it easier for households to discover workers and for workers to access local employment opportunities through a simple, accessible mobile experience.
+RozgarConnect is a Flutter-based mobile application designed to connect households with skilled workers and help workers discover local employment opportunities in Pakistan. The project focuses on making local work discovery and household service requests more accessible through a simple, role-based mobile experience.
 
-The application is built with **Flutter and Dart**, with **Supabase** integrated for authentication and account management.
+**Platform:** Android (Flutter)  
+**Development location:** Peshawar, Pakistan  
+**Backend:** Supabase
 
 ---
 
 ## Overview
 
-Finding reliable local workers and discovering suitable daily-wage work can be difficult when opportunities are shared through informal networks. RozgarConnect brings workers and households into one mobile experience, with separate user journeys for each role.
+Finding reliable local workers and discovering suitable work can be challenging when opportunities depend on informal networks. RozgarConnect brings workers and households into one application, with dedicated journeys for both user types.
 
 ### User roles
 
-- **Worker:** Create an account, select a profession, explore work opportunities, and manage a worker profile.
-- **Household:** Register as a household, explore worker-related features, and use the job-posting flow.
+- **Workers** can create an account, select a profession, explore job-related features, and manage their profile.
+- **Households** can access household features and use the job-posting flow to describe the work they need.
 
-## Key features
+## Core features
 
-- **Role-based onboarding** for workers and households.
-- **Authentication** with Supabase, including registration, sign-in, sign-out, and password-reset support.
-- **Multilingual interface** with English, Urdu, and Pashto language options.
-- **Worker discovery and job flows**, including profession selection, job details, and job posting screens.
-- **Location experience** with a live map interface using Flutter Map and device location capabilities.
-- **Messaging interface** with conversation and voice-translation chat screens.
-- **Profile management**, including profile details and image selection.
-- **Reusable UI components** and a consistent Flutter design system.
+- Role-based onboarding for workers and households.
+- Account authentication and password-recovery flows using Supabase.
+- Language selection with English, Urdu, and Pashto options.
+- Worker onboarding, including voice registration, CNIC, and profession-selection screens.
+- Worker dashboard, job details, and job-management screens.
+- Household dashboard and job-posting interface.
+- Map and location experience.
+- Messaging and chat interfaces.
+- Profile viewing and editing.
+- Reusable Flutter widgets and shared application styling.
 
-> **Project status:** This repository contains the Flutter application. Supabase authentication is integrated; other workflows and data features may depend on the current implementation and backend configuration. Review the code and your Supabase project configuration before deploying the app for production use.
+> **Implementation note:** The repository contains the Flutter client and its current application flows. The availability of individual backend-powered features depends on the current Supabase configuration, database schema, policies, and implementation status. Verify these before using the app in production.
 
 ## Technology stack
 
@@ -39,12 +43,12 @@ Finding reliable local workers and discovering suitable daily-wage work can be d
 | Backend and authentication | Supabase |
 | Local preferences | SharedPreferences |
 | Maps | Flutter Map, latlong2 |
-| Device location | Geolocator, permission_handler |
+| Device location and permissions | Geolocator, permission_handler |
 | Image selection | image_picker |
 | Audio recording | record |
 | Icons | Font Awesome Flutter |
 
-## Application structure
+## Project structure
 
 ```text
 lib/
@@ -52,7 +56,7 @@ lib/
 ├── core/          # App colors, routes, text styles, and theme
 ├── l10n/          # English, Urdu, and Pashto strings
 ├── screens/       # Application screens
-├── state/         # Application state and user/session handling
+├── state/         # Application state and session handling
 └── widgets/       # Reusable UI components
 
 assets/
@@ -61,33 +65,45 @@ assets/
 └── images/
 ```
 
-## Main application screens
+## Team and responsibilities
 
-- Splash and welcome
-- Login, registration, and password recovery
-- Language selection
-- Voice registration
-- CNIC verification
-- Profession selection
-- Worker home and job details
-- Live map and location experience
-- Job posting and my jobs
-- Messages and voice-translation chat
-- Worker profile and profile editing
-- Household home
+RozgarConnect is being developed collaboratively by a three-member team. The following areas describe the team's primary responsibilities and module ownership.
+
+| Team member | GitHub | Primary responsibility |
+|---|---|---|
+| **Hamza Khan** — Team Lead | [@HamzaCyberZ](https://github.com/HamzaCyberZ) | Project coordination, Flutter architecture, core application flow, authentication and Supabase integration, shared state/navigation, code review, and integration. |
+| **Muhammad Safdar** | [@safdarkhan122](https://github.com/safdarkhan122) | Household-side experience, job-posting flow, communication screens, and supporting application screens. |
+| **Waqas Ahmad** | [@waqaskhan15605](https://github.com/waqaskhan15605) | Worker-side experience, including worker dashboard, profession/job flows, profile screens, and map-related screens. |
+
+### Collaborative workflow
+
+- Each member works on an assigned development branch.
+- Feature changes are committed with clear, descriptive commit messages.
+- Completed work is pushed to GitHub and reviewed before integration.
+- Feature branches are merged into `develop` through pull requests.
+- `main` is kept as the stable project branch.
+
+### Current development branches
+
+| Branch | Purpose |
+|---|---|
+| `main` | Stable project version |
+| `develop` | Team integration and active development |
+| `feature/worker-dashboard` | Worker module development |
+| `feature/supabase-integration` | Assigned team development branch |
 
 ## Getting started
 
 ### Prerequisites
 
-Install the following before running the project:
+Install the following tools:
 
 - [Flutter SDK](https://docs.flutter.dev/get-started/install)
 - [Dart SDK](https://dart.dev/get-dart) (included with Flutter)
 - [Android Studio](https://developer.android.com/studio) or [Visual Studio Code](https://code.visualstudio.com/)
 - An Android emulator or a physical Android device
 
-Check your Flutter installation:
+Verify your Flutter installation:
 
 ```bash
 flutter doctor
@@ -108,25 +124,21 @@ flutter pub get
 
 ### 3. Configure Supabase
 
-Create or use a Supabase project and configure the project URL and **publishable key** used by the Flutter application in:
+Create or use a Supabase project and configure the project URL and **publishable (anon) key** required by the Flutter application. Check the Supabase initialization in the project source (currently in `lib/main.dart`) and ensure it matches your project configuration.
 
-```text
-lib/main.dart
-```
+Use only a client-safe publishable/anon key in the mobile application. **Never put a Supabase service-role key, database password, or other privileged secret in Flutter code or commit it to GitHub.**
 
-The app initializes Supabase when it starts. Use only a Supabase publishable/anon key in a client application. **Never place a service-role key, database password, or other privileged secret in Flutter code or commit it to GitHub.**
-
-Make sure the authentication settings and any required database policies in your Supabase project are configured for the features you intend to use.
+Configure the required authentication settings, database tables, and Row Level Security policies in your Supabase project for the features you intend to use.
 
 ### 4. Run the application
 
-Start an emulator or connect an Android device, then run:
+Connect an Android device or start an emulator, then run:
 
 ```bash
 flutter run
 ```
 
-To run on Chrome (where supported):
+To run on Chrome, where supported:
 
 ```bash
 flutter run -d chrome
@@ -134,39 +146,45 @@ flutter run -d chrome
 
 ## Build an Android APK
 
-For a release APK:
+To generate a release APK:
 
 ```bash
 flutter build apk --release
 ```
 
-The generated APK is normally located at:
+The APK is normally generated at:
 
 ```text
 build/app/outputs/flutter-apk/app-release.apk
 ```
 
-## Development notes
+## Quality checks
 
-- Keep dependencies in sync by running `flutter pub get` after changing `pubspec.yaml`.
-- Run static analysis with `flutter analyze`.
-- Run automated tests with `flutter test`.
-- Do not commit build output, local IDE files, signing credentials, or environment secrets.
-- Configure Android location and other runtime permissions before testing those features on a physical device.
+Before submitting changes, run:
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+```
+
+Also verify relevant screens on an emulator or physical device, especially location permissions and Supabase-backed flows.
 
 ## Contributing
 
-Contributions and suggestions are welcome. For substantial changes, consider opening an issue first to discuss the proposed improvement.
+We welcome suggestions and improvements. If you are a project team member:
 
-1. Fork the repository.
-2. Create a feature branch.
-3. Make and test your changes.
-4. Open a pull request with a clear description.
+1. Pull the latest changes from the branch you are working on.
+2. Switch to your assigned branch.
+3. Make focused changes and test them locally.
+4. Commit with a meaningful message.
+5. Push your branch to GitHub.
+6. Open a pull request targeting `develop` and describe what changed.
 
-## Project repository
+## Repository
 
 [github.com/HamzaCyberZ/RozgarConnect](https://github.com/HamzaCyberZ/RozgarConnect)
 
 ## License
 
-No license has been specified yet. Unless a license is added to this repository, the code is provided without an explicit open-source license.
+No open-source license has been added yet. Until a license is specified, the repository is provided without an explicit open-source license.
